@@ -54,7 +54,7 @@ export default function Explanation({ topic }: { topic: Topic }) {
       </svg>
       {wash
         ? <p><strong>Die Trommel dreht sich langsam.</strong> Sie hebt die Wäsche an. Weiter oben fällt die Wäsche zurück.</p>
-        : <p><strong>Die Trommel dreht sich schnell.</strong> Die Wäsche bleibt an der Wand. Wasser geht durch die Löcher in den Bottich. Die Pumpe leitet es nach draußen.</p>}
+        : <p><strong>Die Trommel dreht sich schnell.</strong> Die Wäsche bleibt an der Wand. Wasser geht durch die Löcher in den Bottich. Die Pumpe leitet es nach draußen. <strong>Die Wäsche bleibt feucht.</strong></p>}
     </div>
   );
 }

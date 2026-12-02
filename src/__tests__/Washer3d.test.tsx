@@ -24,9 +24,10 @@ it("remains a usable explanation without WebGL: shows lifting/falling on request
   expect(await screen.findByText(/Standbilder:/)).toBeVisible();
   expect(screen.queryByRole("button", { name: "Drehen" })).not.toBeInTheDocument();
   expect(screen.queryByRole("img", { name: /Schema:/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Waschen", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Waschen" }));
   expect(screen.getByRole("img", { name: /Schema:.*hinauf.*fällt/ })).toBeVisible();
-  fireEvent.click(screen.getByRole("button", { name: "Schleudern", exact: true }));
+  fireEvent.click(screen.getByRole("button", { name: "Schleudern" }));
   expect(screen.getByRole("img", { name: /Schema:.*Löcher.*Bottich.*Pumpe/ })).toBeVisible();
+  expect(screen.getByText("Die Wäsche bleibt feucht.")).toBeVisible();
   expect(screen.queryByRole("img", { name: /Schema:.*fällt/ })).not.toBeInTheDocument();
 });
