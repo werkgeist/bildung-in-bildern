@@ -10,9 +10,9 @@ beforeEach(() => {
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name, exact: true }));
 
 describe("Waschmaschine: echte Seite", () => {
-  it("ist von der Startseite als freies Ausprobieren ohne Quiz erreichbar", () => {
+  it("öffnet von der Startseite die 3D-Waschmaschine ohne Quiz", () => {
     render(<Home />);
-    expect(screen.getByRole("link", { name: /Waschmaschine ausprobieren/ })).toHaveAttribute("href", "/ausprobieren/waschmaschine/");
+    expect(screen.getByRole("link", { name: /Waschmaschine ausprobieren/ })).toHaveAttribute("href", "/ausprobieren/waschmaschine-3d/");
   });
   it("startet nicht automatisch, läuft nach Start und pausiert bei verborgenem Tab und pagehide", () => {
     vi.useFakeTimers();

@@ -26,9 +26,13 @@ async function open(session, options = {}) {
   page.on('response', (response) => {
     if (response.status() >= 400) unexpected.push(`${response.status()} ${response.url()}`);
   });
-  await page.goto(base + route + '?dryrun=true');
+  await page.goto(base + '/?dryrun=true');
   await page.getByPlaceholder('Dein Name').fill('Vorschau QA');
   await page.getByRole('button', { name: 'Weiter' }).click();
+  const card = page.getByRole('link', { name: 'Waschmaschine ausprobieren' });
+  assert.equal(await card.getAttribute('href'), route);
+  await card.click();
+  await page.waitForURL((url) => url.pathname === route);
   return page;
 }
 

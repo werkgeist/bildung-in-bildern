@@ -92,7 +92,8 @@ export default function Home() {
       <p className="text-xl text-gray-500 mb-10 text-center">Lernen mit Bildern</p>
 
       <Link
-        href="/ausprobieren/waschmaschine/"
+        href="/ausprobieren/waschmaschine-3d/"
+        prefetch={false}
         aria-label="Waschmaschine ausprobieren"
         className="group mb-8 flex w-full max-w-2xl items-center gap-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-5 text-emerald-950 hover:border-emerald-600 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
       >
