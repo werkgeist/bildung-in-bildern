@@ -78,6 +78,8 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
   );
 }
 
+const experimentCard = "relative flex flex-col items-start gap-3 rounded-2xl border-2 p-5 focus-visible:outline-3 focus-visible:outline-offset-4";
+
 export default function Home() {
   const lessons = allLessons.slice(0, 6);
 
@@ -91,23 +93,51 @@ export default function Home() {
       </h1>
       <p className="text-xl text-gray-500 mb-10 text-center">Lernen mit Bildern</p>
 
-      <Link
-        href="/ausprobieren/waschmaschine-3d/"
-        prefetch={false}
-        aria-label="Waschmaschine ausprobieren"
-        className="group mb-8 flex w-full max-w-2xl items-center gap-5 rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-5 text-emerald-950 hover:border-emerald-600 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-emerald-800"
-      >
-        <svg viewBox="0 0 96 108" width="80" height="90" fill="none" aria-hidden="true" className="shrink-0">
-          <rect x="10" y="4" width="76" height="96" rx="9" fill="#fffef9" stroke="#688b75" strokeWidth="2" />
-          <path d="M11 25 H85" stroke="#b4c7af" strokeWidth="2" />
-          <rect x="19" y="12" width="25" height="6" rx="2" fill="#c8d7bd" /><circle cx="72" cy="15" r="5" fill="#8eaa8d" />
-          <circle cx="48" cy="61" r="27" fill="#d7e7db" stroke="#87a58f" strokeWidth="5" />
-          <path d="M35 56 41 52 46 56 51 52 58 57 54 66 51 63 V76 H40 V63 L36 66Z" fill="#d89a4c" stroke="#91662c" />
-          <path d="M24 77 Q47 72 71 77" stroke="#6ca6a0" strokeWidth="3" />
-        </svg>
-        <div><p className="mb-1 text-xs font-bold uppercase tracking-widest text-emerald-800">Neu · Frei ausprobieren</p><h2 className="text-xl font-bold">Die Waschmaschine</h2><p className="mt-1 text-base text-emerald-900">Wäsche hinein. Innen sehen. Schleudern verstehen.</p></div>
-        <span className="ml-auto text-2xl" aria-hidden="true">→</span>
-      </Link>
+      <div className="mb-8 grid w-full max-w-2xl gap-4 sm:grid-cols-2">
+        <Link
+          href="/ausprobieren/waschmaschine-3d/"
+          prefetch={false}
+          aria-label="Waschmaschine ausprobieren"
+          className={`${experimentCard} border-emerald-200 bg-emerald-50 text-emerald-950 hover:border-emerald-600 focus-visible:outline-emerald-800`}
+        >
+          <svg viewBox="0 0 96 108" width="80" height="90" fill="none" aria-hidden="true" className="shrink-0">
+            <rect x="10" y="4" width="76" height="96" rx="9" fill="#fffef9" stroke="#688b75" strokeWidth="2" />
+            <path d="M11 25 H85" stroke="#b4c7af" strokeWidth="2" />
+            <rect x="19" y="12" width="25" height="6" rx="2" fill="#c8d7bd" /><circle cx="72" cy="15" r="5" fill="#8eaa8d" />
+            <circle cx="48" cy="61" r="27" fill="#d7e7db" stroke="#87a58f" strokeWidth="5" />
+            <path d="M35 56 41 52 46 56 51 52 58 57 54 66 51 63 V76 H40 V63 L36 66Z" fill="#d89a4c" stroke="#91662c" />
+            <path d="M24 77 Q47 72 71 77" stroke="#6ca6a0" strokeWidth="3" />
+          </svg>
+          <div><p className="mb-1 text-xs font-bold uppercase tracking-widest text-emerald-800">Neu · Frei ausprobieren</p><h2 className="text-xl font-bold">Die Waschmaschine</h2><p className="mt-1 text-base text-emerald-900">Wäsche hinein. Innen sehen. Schleudern verstehen.</p></div>
+          <span className="absolute right-5 text-2xl" aria-hidden="true">→</span>
+        </Link>
+        <Link
+          href="/ausprobieren/licht-und-schatten/"
+          prefetch={false}
+          aria-label="Licht und Schatten ausprobieren"
+          className={`${experimentCard} border-teal-200 bg-teal-50 text-teal-950 hover:border-teal-600 focus-visible:outline-teal-800`}
+        >
+          <svg viewBox="0 0 108 108" width="90" height="90" aria-hidden="true" className="shrink-0">
+            <path d="M37 33 49 23 98 86 55 95Z" fill="#ffebae" />
+            <ellipse cx="80" cy="93" rx="26" ry="6" fill="#505469" />
+            <g stroke="#163643" strokeWidth="3" strokeLinejoin="round">
+              <path d="M24 89 9 44 38 18" strokeWidth="6" fill="none" />
+              <ellipse cx="24" cy="90" rx="21" ry="7" fill="#50b9ac" />
+              <circle cx="10" cy="44" r="6" fill="#ffca59" />
+              <circle cx="49" cy="32" r="9" fill="#fffbed" stroke="#ffd466" />
+              <path d="M31 30Q22 4 46 8L64 15 34 46Z" fill="#209598" />
+              <path d="M76 71C96 61 96 85 76 85M52 67H78V87Q78 96 65 96T52 87Z" fill="#ef713d" />
+              <ellipse cx="65" cy="67" rx="13" ry="5" fill="#ffebc4" />
+            </g>
+          </svg>
+          <div>
+            <p className="mb-1 text-xs font-bold uppercase tracking-widest text-teal-800">Neu · Frei ausprobieren</p>
+            <h2 className="text-xl font-bold">Licht und Schatten</h2>
+            <p className="mt-1 text-base text-teal-900">Bewege die Lampe oder die Tasse. Schau auf den Schatten.</p>
+          </div>
+          <span className="absolute right-5 text-2xl" aria-hidden="true">→</span>
+        </Link>
+      </div>
       <div
         className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-2xl"
         role="list"
