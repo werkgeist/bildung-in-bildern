@@ -46,6 +46,14 @@ interface QuestionRow {
   avg_response_ms: number | null;
 }
 
+interface SequenceRow {
+  username: string;
+  lesson_id: string;
+  session_id: string;
+  step_index: number;
+  created_at: string;
+}
+
 interface ActivityRow {
   username: string;
   day: string;
@@ -60,6 +68,18 @@ export interface QuestionData {
   avgResponseMs: number | null;
 }
 
+export interface SequenceStepTiming {
+  stepIndex: number;
+  durationSec: number | null; // null for last step (no next timestamp)
+}
+
+export interface SequenceSession {
+  sessionId: string;
+  startedAt: string;
+  totalDurationSec: number | null;
+  steps: SequenceStepTiming[];
+}
+
 export interface LessonData {
   lessonId: string;
   sessions: number;
@@ -68,6 +88,7 @@ export interface LessonData {
   quizTotal: number;
   avgResponseMs: number | null;
   questions: QuestionData[];
+  sequenceSessions: SequenceSession[];
 }
 
 export interface ActivityDay {
@@ -108,7 +129,7 @@ export async function handleDashboard(
     });
   }
 
-  const [userRows, lessonRows, quizRows, questionRows, activityRows] =
+  const [userRows, lessonRows, quizRows, questionRows, activityRows, sequenceRows] =
     await Promise.all([
       db
         .prepare(
@@ -169,6 +190,14 @@ export async function handleDashboard(
            LIMIT 90`
         )
         .all<ActivityRow>(),
+      db
+        .prepare(
+          `SELECT username, lesson_id, session_id, step_index, created_at
+           FROM events
+           WHERE step_type = 'sequence_view' AND is_dryrun = 0 AND username IS NOT NULL
+           ORDER BY username, lesson_id, session_id, step_index`
+        )
+        .all<SequenceRow>(),
     ]);
 
   // Build lookup maps
@@ -188,6 +217,62 @@ export async function handleDashboard(
     const key = `${row.username}::${row.lesson_id}`;
     if (!questionsByKey.has(key)) questionsByKey.set(key, []);
     questionsByKey.get(key)!.push(row);
+  }
+
+  // Compute per-session sequence timings per user+lesson
+  const sequenceSessionsByKey = new Map<string, SequenceSession[]>();
+  {
+    // Group rows by user::lesson::session
+    const grouped = new Map<string, SequenceRow[]>();
+    for (const row of sequenceRows.results) {
+      const key = `${row.username}::${row.lesson_id}::${row.session_id}`;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key)!.push(row);
+    }
+
+    for (const [, rawRows] of grouped) {
+      if (rawRows.length === 0) continue;
+      // Deduplicate: keep only first event per step_index in this session
+      const seen = new Set<number>();
+      const rows = rawRows.filter((r) => {
+        if (seen.has(r.step_index)) return false;
+        seen.add(r.step_index);
+        return true;
+      });
+
+      const lk = `${rows[0].username}::${rows[0].lesson_id}`;
+      if (!sequenceSessionsByKey.has(lk)) sequenceSessionsByKey.set(lk, []);
+
+      const steps: SequenceStepTiming[] = rows.map((row, i) => {
+        let durationSec: number | null = null;
+        if (i < rows.length - 1) {
+          const diffMs =
+            new Date(rows[i + 1].created_at).getTime() -
+            new Date(row.created_at).getTime();
+          if (diffMs > 0 && diffMs < 300_000) {
+            durationSec = Math.round(diffMs / 100) / 10; // one decimal
+          }
+        }
+        return { stepIndex: row.step_index, durationSec };
+      });
+
+      let totalDurationSec: number | null = null;
+      if (rows.length >= 2) {
+        const totalMs =
+          new Date(rows[rows.length - 1].created_at).getTime() -
+          new Date(rows[0].created_at).getTime();
+        if (totalMs > 0 && totalMs < 600_000) {
+          totalDurationSec = Math.round(totalMs / 100) / 10;
+        }
+      }
+
+      sequenceSessionsByKey.get(lk)!.push({
+        sessionId: rows[0].session_id,
+        startedAt: rows[0].created_at,
+        totalDurationSec,
+        steps,
+      });
+    }
   }
 
   const activityByUser = new Map<string, ActivityDay[]>();
@@ -218,6 +303,8 @@ export async function handleDashboard(
         quizTotal: quiz?.quiz_total ?? 0,
         avgResponseMs: quiz?.avg_response_ms ?? null,
         questions,
+        sequenceSessions:
+          sequenceSessionsByKey.get(`${user.username}::${lr.lesson_id}`) ?? [],
       };
     });
 

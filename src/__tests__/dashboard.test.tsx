@@ -45,6 +45,7 @@ const filledResponse: DashboardResponse = {
             { stepIndex: 0, correct: 2, total: 2, avgResponseMs: 2000 },
             { stepIndex: 1, correct: 1, total: 2, avgResponseMs: 3000 },
           ],
+          sequenceSessions: [],
         },
       ],
       activityDays: [{ day: "2026-03-28", eventCount: 5 }],

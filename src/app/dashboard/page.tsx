@@ -5,6 +5,7 @@ import type {
   DashboardResponse,
   UserData,
   LessonData,
+  SequenceSession,
 } from "../../../functions/api/dashboard";
 
 const DASHBOARD_COOKIE = "bib-dashboard-token";
@@ -50,6 +51,13 @@ function scoreColor(
 function scoreLabel(correct: number, total: number): string {
   if (total === 0) return "Kein Quiz";
   return `${correct}/${total} richtig`;
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function rtLabel(ms: number | null): string {
@@ -162,6 +170,50 @@ function QuestionRow({
   );
 }
 
+function SequenceSessionRow({ session, index }: { session: SequenceSession; index: number }) {
+  return (
+    <div className="py-1.5">
+      <div className="flex items-center gap-2 text-sm">
+        <span className="text-gray-400 w-6 text-right flex-shrink-0">
+          #{index + 1}
+        </span>
+        <span className="text-gray-500 text-xs">
+          {formatDate(session.startedAt)} {formatTime(session.startedAt)}
+        </span>
+        {session.totalDurationSec !== null && (
+          <span className="text-gray-400 text-xs ml-auto">
+            {session.totalDurationSec}s gesamt
+          </span>
+        )}
+      </div>
+      <div className="flex gap-1.5 ml-8 mt-1">
+        {session.steps.map((step) => (
+          <div
+            key={step.stepIndex}
+            className="flex flex-col items-center gap-0.5"
+          >
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-medium ${
+                step.durationSec !== null && step.durationSec >= 8
+                  ? "bg-amber-100 text-amber-700"
+                  : step.durationSec !== null && step.durationSec <= 2
+                    ? "bg-gray-100 text-gray-400"
+                    : "bg-blue-50 text-blue-600"
+              }`}
+              title={`Bild ${step.stepIndex + 1}: ${step.durationSec !== null ? `${step.durationSec}s` : "–"}`}
+            >
+              {step.durationSec !== null ? `${step.durationSec}` : "–"}
+            </div>
+            <span className="text-[10px] text-gray-300">
+              B{step.stepIndex + 1}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LessonCard({ lesson }: { lesson: LessonData }) {
   const [expanded, setExpanded] = useState(false);
   const hasQuiz = lesson.quizTotal > 0;
@@ -204,6 +256,17 @@ function LessonCard({ lesson }: { lesson: LessonData }) {
 
       {expanded && (
         <div className="px-4 pb-3 border-t border-gray-100 bg-gray-50">
+          {lesson.sequenceSessions.length > 0 && (
+            <>
+              <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide pt-2 pb-1">
+                Bildsequenz — {lesson.sequenceSessions.length}{" "}
+                {lesson.sequenceSessions.length === 1 ? "Durchlauf" : "Durchläufe"}
+              </p>
+              {lesson.sequenceSessions.map((sess, i) => (
+                <SequenceSessionRow key={sess.sessionId} session={sess} index={i} />
+              ))}
+            </>
+          )}
           {hasQuiz ? (
             <>
               <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide pt-2 pb-1">

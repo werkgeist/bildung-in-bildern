@@ -93,10 +93,10 @@ describe("handleDashboard", () => {
     expect(typeof json.generatedAt).toBe("string");
   });
 
-  it("queries 5 times (users, lessons, quiz, questions, activity)", async () => {
+  it("queries 6 times (users, lessons, quiz, questions, activity, sequence)", async () => {
     const db = makeDb();
     await handleDashboard(makeAuthorizedRequest(), db as never, SECRET);
-    expect(db.prepare).toHaveBeenCalledTimes(5);
+    expect(db.prepare).toHaveBeenCalledTimes(6);
   });
 
   it("sets Content-Type and Cache-Control headers", async () => {
